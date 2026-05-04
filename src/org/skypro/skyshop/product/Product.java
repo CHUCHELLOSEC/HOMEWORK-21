@@ -1,5 +1,5 @@
 package org.skypro.skyshop.product;
-
+//test//
 public class Product {
     private final String name;
     private final int price;
