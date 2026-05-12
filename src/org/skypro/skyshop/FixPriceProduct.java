@@ -1,12 +1,14 @@
-package org.skypro.skyshop;
-
-import org.skypro.skyshop.product.Product;
+package org.skypro.skyshop.product;
 
 public class FixPriceProduct extends Product {
-    private static final int FIX_PRICE = 99; // фиксированная цена (пример)
+    private static final int FIX_PRICE;
+
+    static {
+        FIX_PRICE = 100; // значение можно менять
+    }
 
     public FixPriceProduct(String name) {
-        super(name);
+        super(name); // проверка имени уже в Product
     }
 
     @Override
@@ -16,7 +18,7 @@ public class FixPriceProduct extends Product {
 
     @Override
     public boolean isSpecial() {
-        return true; // fix-price товар – специальный
+        return true;
     }
 
     @Override

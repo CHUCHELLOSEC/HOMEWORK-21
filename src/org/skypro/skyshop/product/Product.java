@@ -6,6 +6,9 @@ public abstract class Product implements Searchable {
     private final String name;
 
     public Product(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Название продукта не может быть null, пустым или состоять только из пробелов");
+        }
         this.name = name;
     }
 
@@ -19,16 +22,14 @@ public abstract class Product implements Searchable {
     @Override
     public abstract String toString();
 
-    // Реализация методов Searchable
+    // Реализация Searchable
     @Override
     public String getSearchTerm() {
-        return name; // поиск по имени товара
+        return name;
     }
 
     @Override
     public String getContentType() {
         return "PRODUCT";
     }
-
-    // getName() уже есть
 }

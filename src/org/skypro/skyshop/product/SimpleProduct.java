@@ -5,6 +5,9 @@ public class SimpleProduct extends Product {
 
     public SimpleProduct(String name, int price) {
         super(name);
+        if (price <= 0) {
+            throw new IllegalArgumentException("Цена продукта должна быть строго больше 0 (передано: " + price + ")");
+        }
         this.price = price;
     }
 
@@ -15,7 +18,7 @@ public class SimpleProduct extends Product {
 
     @Override
     public boolean isSpecial() {
-        return false; // обычный товар – не специальный
+        return false;
     }
 
     @Override
