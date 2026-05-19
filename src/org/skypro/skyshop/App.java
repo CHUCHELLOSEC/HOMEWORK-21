@@ -6,130 +6,118 @@ import org.skypro.skyshop.product.*;
 import org.skypro.skyshop.search.BestResultNotFound;
 import org.skypro.skyshop.search.SearchEngine;
 
-import java.util.Arrays;
+import java.util.List;
 
 public class App {
     public static void main(String[] args) {
-        // ---------- 1. Демонстрация проверок конструкторов ----------
-        System.out.println("=== Проверка корректных продуктов ===");
-        try {
-            Product apple = new SimpleProduct("Яблоко", 50);
-            Product bread = new SimpleProduct("Хлеб", 30);
-            Product cheese = new DiscountedProduct("Сыр", 150, 20);
-            Product butter = new DiscountedProduct("Масло", 120, 10);
-            Product milk = new FixPriceProduct("Молоко");
-            System.out.println("Все корректные продукты созданы успешно");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
-
-        System.out.println("\n=== Некорректные продукты SimpleProduct ===");
-        try {
-            Product badName = new SimpleProduct("", 50);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
-        try {
-            Product badPrice = new SimpleProduct("Мясо", 0);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
-        try {
-            Product nullName = new SimpleProduct(null, 100);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
-
-        System.out.println("\n=== Некорректные продукты DiscountedProduct ===");
-        try {
-            Product badBasePrice = new DiscountedProduct("Колбаса", -10, 20);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
-        try {
-            Product badDiscountLow = new DiscountedProduct("Колбаса", 200, -5);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
-        try {
-            Product badDiscountHigh = new DiscountedProduct("Колбаса", 200, 105);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
-
-        System.out.println("\n=== Некорректные статьи ===");
-        try {
-            Article a = new Article("", "Содержимое");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
-        try {
-            Article a = new Article("Заголовок", null);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
-
-        // ---------- 2. Демонстрация работы поискового движка ----------
-        System.out.println("\n=== Создание поискового движка и добавление объектов ===");
-        SearchEngine engine = new SearchEngine(10);
-
-        // Корректные продукты
+        // ---------- 1. Демонстрация корзины (без сообщения о переполнении) ----------
+        System.out.println("=== Работа с корзиной ===");
         Product apple = new SimpleProduct("Яблоко", 50);
         Product bread = new SimpleProduct("Хлеб", 30);
         Product cheese = new DiscountedProduct("Сыр", 150, 20);
         Product butter = new DiscountedProduct("Масло", 120, 10);
         Product milk = new FixPriceProduct("Молоко");
+        Product cookies = new FixPriceProduct("Печенье");
 
-        // Статьи
+        ProductBasket basket = new ProductBasket();
+
+        // Добавляем 6 продуктов – теперь это возможно (список не имеет фиксированного размера)
+        basket.addProduct(apple);
+        basket.addProduct(bread);
+        basket.addProduct(cheese);
+        basket.addProduct(butter);
+        basket.addProduct(milk);
+        basket.addProduct(cookies);  // больше нет сообщения "Невозможно добавить"
+
+        System.out.println("Содержимое корзины после добавления 6 товаров:");
+        basket.printBasket();
+
+        // ---------- 2. Демонстрация удаления продукта по имени ----------
+        System.out.println("\n=== Удаление существующего продукта (Яблоко) ===");
+        List<Product> removed = basket.removeProductsByName("Яблоко");
+        System.out.println("Удалённые продукты:");
+        if (removed.isEmpty()) {
+            System.out.println("Список пуст");
+        } else {
+            for (Product p : removed) {
+                System.out.println(" - " + p.getName() + " (цена " + p.getPrice() + ")");
+            }
+        }
+
+        System.out.println("\nСодержимое корзины после удаления:");
+        basket.printBasket();
+
+        System.out.println("\n=== Удаление несуществующего продукта (Колбаса) ===");
+        removed = basket.removeProductsByName("Колбаса");
+        System.out.println("Удалённые продукты:");
+        if (removed.isEmpty()) {
+            System.out.println("Список пуст");
+        } else {
+            for (Product p : removed) {
+                System.out.println(" - " + p.getName());
+            }
+        }
+
+        System.out.println("\nСодержимое корзины после попытки удаления:");
+        basket.printBasket();
+
+        // ---------- 3. Демонстрация SearchEngine со списком результатов ----------
+        System.out.println("\n=== Поисковый движок (возвращает все результаты) ===");
+        SearchEngine engine = new SearchEngine();
+
+        // Добавляем товары и статьи
+        engine.add(apple);   // Яблоко
+        engine.add(bread);   // Хлеб
+        engine.add(cheese);  // Сыр
+        engine.add(butter);  // Масло
+        engine.add(milk);    // Молоко
+        engine.add(cookies); // Печенье
+
         Article article1 = new Article("Полезные свойства яблок", "Яблоки богаты витаминами. Яблоки улучшают пищеварение.");
         Article article2 = new Article("Как выбрать сыр", "Сыр должен иметь приятный запах. Сыр бывает разный.");
-        Article article3 = new Article("Молочные продукты в рационе", "Молоко и кефир полезны для костей.");
-        Article article4 = new Article("Хлеб – всему голова", "Хлеб из цельного зерна полезнее белого хлеба.");
-
-        engine.add(apple);
-        engine.add(bread);
-        engine.add(cheese);
-        engine.add(butter);
-        engine.add(milk);
         engine.add(article1);
         engine.add(article2);
-        engine.add(article3);
-        engine.add(article4);
 
-        // Поиск наиболее подходящего (успешный)
-        System.out.println("\n=== Поиск наиболее подходящего (существующий запрос) ===");
+        // Поиск по запросу
+        String query = "яблок";
+        System.out.println("Поиск по запросу \"" + query + "\":");
+        List<Searchable> results = engine.search(query);
+        if (results.isEmpty()) {
+            System.out.println("Ничего не найдено");
+        } else {
+            for (Searchable s : results) {
+                System.out.println(s.getStringRepresentation());
+            }
+        }
+
+        query = "сыр";
+        System.out.println("\nПоиск по запросу \"" + query + "\":");
+        results = engine.search(query);
+        for (Searchable s : results) {
+            System.out.println(s.getStringRepresentation());
+        }
+
+        query = "хлеб";
+        System.out.println("\nПоиск по запросу \"" + query + "\":");
+        results = engine.search(query);
+        for (Searchable s : results) {
+            System.out.println(s.getStringRepresentation());
+        }
+
+        // ---------- 4. Демонстрация searchBest (из предыдущего ДЗ) ----------
+        System.out.println("\n=== Поиск наиболее подходящего ===");
         try {
             Searchable best = engine.searchBest("яблоко");
-            System.out.println("Наиболее подходящий результат: " + best.getStringRepresentation());
-            System.out.println("Его поисковый термин: " + best.getSearchTerm());
-        } catch (BestResultNotFound e) {
-            System.out.println("Исключение: " + e.getMessage());
-        }
-
-        try {
-            Searchable best = engine.searchBest("сыр");
-            System.out.println("Наиболее подходящий результат: " + best.getStringRepresentation());
-        } catch (BestResultNotFound e) {
-            System.out.println("Исключение: " + e.getMessage());
-        }
-
-        // Поиск, когда нет совпадений (исключение)
-        System.out.println("\n=== Поиск наиболее подходящего (несуществующий запрос) ===");
-        try {
-            Searchable best = engine.searchBest("ананас");
-            // если дошли сюда, значит нашли, но такого быть не должно
-            System.out.println("Найден: " + best.getStringRepresentation());
-        } catch (BestResultNotFound e) {
-            System.out.println("Ожидаемое исключение: " + e.getMessage());
-        }
-
-        // Дополнительно: запрос, который встречается несколько раз в одном объекте
-        System.out.println("\n=== Запрос с несколькими вхождениями ===");
-        try {
-            Searchable best = engine.searchBest("Яблоки"); // в статье "Полезные свойства яблок" встречается дважды
             System.out.println("Наиболее подходящий: " + best.getStringRepresentation());
         } catch (BestResultNotFound e) {
-            System.out.println("Исключение: " + e.getMessage());
+            System.out.println(e.getMessage());
+        }
+
+        try {
+            Searchable best = engine.searchBest("ананас");
+            System.out.println("Наиболее подходящий: " + best.getStringRepresentation());
+        } catch (BestResultNotFound e) {
+            System.out.println("Ожидаемое исключение: " + e.getMessage());
         }
     }
 }

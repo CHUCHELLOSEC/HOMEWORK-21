@@ -1,11 +1,9 @@
 package org.skypro.skyshop;
 
-import org.skypro.skyshop.Searchable;
-
 abstract class Product implements Searchable {
     private final String name;
 
-    public Product(String name) {
+    public Product(String name, int i1, int i) {
         this.name = name;
     }
 

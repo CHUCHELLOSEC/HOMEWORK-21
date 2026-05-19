@@ -1,47 +1,33 @@
 package org.skypro.skyshop.search;
 
 import org.skypro.skyshop.Searchable;
+import java.util.LinkedList;
+import java.util.List;
 
 public class SearchEngine {
-    private final Searchable[] items;
-    private int size;
-
-    public SearchEngine(int capacity) {
-        this.items = new Searchable[capacity];
-        this.size = 0;
-    }
+    private final LinkedList<Searchable> items = new LinkedList<>();
 
     public void add(Searchable item) {
-        if (size < items.length) {
-            items[size] = item;
-            size++;
-        } else {
-            System.out.println("Невозможно добавить элемент, поисковый движок заполнен");
-        }
+        items.add(item);
     }
 
-    // Обычный поиск (первые 5 результатов)
-    public Searchable[] search(String query) {
-        Searchable[] results = new Searchable[5];
-        int foundCount = 0;
-        for (int i = 0; i < size && foundCount < 5; i++) {
-            if (items[i].getSearchTerm().contains(query)) {
-                results[foundCount] = items[i];
-                foundCount++;
+    // Возвращает ВСЕ подходящие результаты (не только 5)
+    public List<Searchable> search(String query) {
+        List<Searchable> results = new LinkedList<>();
+        for (Searchable item : items) {
+            if (item.getSearchTerm().contains(query)) {
+                results.add(item);
             }
         }
         return results;
     }
 
-    // Новый метод: поиск наиболее подходящего элемента
+    // Метод поиска наиболее подходящего (остаётся без изменений)
     public Searchable searchBest(String query) throws BestResultNotFound {
         Searchable best = null;
         int maxCount = -1;
 
-        for (int i = 0; i < size; i++) {
-            Searchable item = items[i];
-            if (item == null) continue;
-
+        for (Searchable item : items) {
             String term = item.getSearchTerm();
             int count = countOccurrences(term, query);
             if (count > maxCount) {
@@ -56,7 +42,6 @@ public class SearchEngine {
         return best;
     }
 
-    // Подсчёт количества вхождений подстроки в строку
     private int countOccurrences(String text, String substring) {
         if (substring == null || substring.isEmpty()) return 0;
         int count = 0;
