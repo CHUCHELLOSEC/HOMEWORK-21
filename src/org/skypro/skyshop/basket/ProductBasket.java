@@ -1,38 +1,41 @@
 package org.skypro.skyshop.basket;
 
 import org.skypro.skyshop.product.Product;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Iterator;
+import java.util.*;
 
 public class ProductBasket {
-    private final LinkedList<Product> products = new LinkedList<>();
+    private final Map<String, List<Product>> productsMap = new HashMap<>();
 
-    // Добавление продукта (больше нет проверки на переполнение)
+    // Добавление продукта
     public void addProduct(Product product) {
-        products.add(product);
+        String name = product.getName();
+        productsMap.computeIfAbsent(name, k -> new LinkedList<>()).add(product);
     }
 
-    // Общая стоимость корзины
+    // Общая стоимость всех продуктов в корзине
     public int getTotalCost() {
         int total = 0;
-        for (Product p : products) {
-            total += p.getPrice();
+        for (List<Product> productList : productsMap.values()) {
+            for (Product p : productList) {
+                total += p.getPrice();
+            }
         }
         return total;
     }
 
     // Печать содержимого корзины
     public void printBasket() {
-        if (products.isEmpty()) {
+        if (productsMap.isEmpty()) {
             System.out.println("в корзине пусто");
             return;
         }
         int specialCount = 0;
-        for (Product p : products) {
-            System.out.println(p.toString());
-            if (p.isSpecial()) {
-                specialCount++;
+        for (List<Product> productList : productsMap.values()) {
+            for (Product p : productList) {
+                System.out.println(p);
+                if (p.isSpecial()) {
+                    specialCount++;
+                }
             }
         }
         System.out.println("Итого: " + getTotalCost());
@@ -41,30 +44,17 @@ public class ProductBasket {
 
     // Проверка наличия продукта по имени
     public boolean containsProduct(String name) {
-        for (Product p : products) {
-            if (p.getName().equals(name)) {
-                return true;
-            }
-        }
-        return false;
+        return productsMap.containsKey(name);
     }
 
     // Очистка корзины
     public void clearBasket() {
-        products.clear();
+        productsMap.clear();
     }
 
-    // НОВЫЙ МЕТОД: удаление всех продуктов с заданным именем
+    // Удаление всех продуктов с заданным именем
     public List<Product> removeProductsByName(String name) {
-        List<Product> removed = new LinkedList<>();
-        Iterator<Product> iterator = products.iterator();
-        while (iterator.hasNext()) {
-            Product p = iterator.next();
-            if (p.getName().equals(name)) {
-                removed.add(p);
-                iterator.remove();
-            }
-        }
-        return removed;
+        List<Product> removed = productsMap.remove(name);
+        return (removed != null) ? removed : new LinkedList<>();
     }
 }
