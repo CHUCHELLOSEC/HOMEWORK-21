@@ -1,49 +1,106 @@
 package org.skypro.skyshop;
 
-import org.skypro.skyshop.product.Product;
+import org.skypro.skyshop.article.Article;
 import org.skypro.skyshop.basket.ProductBasket;
+import org.skypro.skyshop.product.*;
+import org.skypro.skyshop.search.BestResultNotFound;
+import org.skypro.skyshop.search.SearchEngine;
+
+import java.util.*;
 
 public class App {
     public static void main(String[] args) {
-        // Создаём несколько продуктов
-        Product apple = new Product("Яблоко", 50);
-        Product bread = new Product("Хлеб", 30);
-        Product milk = new Product("Молоко", 80);
-        Product cheese = new Product("Сыр", 150);
-        Product butter = new Product("Масло", 120);
-        Product extra = new Product("Печенье", 45);
+        // ---------- 1. Корзина (теперь на HashMap) ----------
+        System.out.println("=== Работа с корзиной ===");
+        Product apple = new SimpleProduct("Яблоко", 50);
+        Product bread = new SimpleProduct("Хлеб", 30);
+        Product cheese = new DiscountedProduct("Сыр", 150, 20);
+        Product butter = new DiscountedProduct("Масло", 120, 10);
+        Product milk = new FixPriceProduct("Молоко");
+        Product cookies = new FixPriceProduct("Печенье");
 
-        // Создаём корзину
         ProductBasket basket = new ProductBasket();
-
-        // 1. Добавляем продукты (заполняем корзину до предела)
-        System.out.println("--- Добавление продуктов ---");
         basket.addProduct(apple);
         basket.addProduct(bread);
-        basket.addProduct(milk);
         basket.addProduct(cheese);
         basket.addProduct(butter);
-        // Попытка добавить шестой продукт (корзина рассчитана на 5)
-        basket.addProduct(extra);
+        basket.addProduct(milk);
+        basket.addProduct(cookies); // добавляем шестой – теперь возможно
 
-        // 2. Печать содержимого и стоимости
-        System.out.println("\n--- Содержимое корзины ---");
+        System.out.println("Содержимое после добавления:");
         basket.printBasket();
-        System.out.println("Общая стоимость: " + basket.getTotalCost());
 
-        // 3. Поиск товаров
-        System.out.println("\n--- Поиск товаров ---");
-        System.out.println("Поиск 'Молоко': " + basket.containsProduct("Молоко"));
-        System.out.println("Поиск 'Колбаса': " + basket.containsProduct("Колбаса"));
+        // Удаление существующего продукта
+        System.out.println("\n=== Удаляем 'Яблоко' ===");
+        List<Product> removed = basket.removeProductsByName("Яблоко");
+        System.out.println("Удалено:");
+        if (removed.isEmpty()) System.out.println("Список пуст");
+        else for (Product p : removed) System.out.println(" - " + p.getName());
 
-        // 4. Очистка корзины
-        System.out.println("\n--- Очистка корзины ---");
-        basket.clearBasket();
-
-        // 5. Печать пустой корзины и её стоимость
-        System.out.println("\n--- Пустая корзина ---");
+        System.out.println("\nКорзина после удаления:");
         basket.printBasket();
-        System.out.println("Общая стоимость: " + basket.getTotalCost());
-        System.out.println("Поиск 'Яблоко' после очистки: " + basket.containsProduct("Яблоко"));
+
+        // Удаление несуществующего
+        System.out.println("\n=== Удаляем 'Колбаса' ===");
+        removed = basket.removeProductsByName("Колбаса");
+        System.out.println("Удалено:");
+        if (removed.isEmpty()) System.out.println("Список пуст");
+
+        // ---------- 2. Поисковый движок (TreeMap) ----------
+        System.out.println("\n=== Поисковый движок ===");
+        SearchEngine engine = new SearchEngine();
+        engine.add(apple);
+        engine.add(bread);
+        engine.add(cheese);
+        engine.add(butter);
+        engine.add(milk);
+        engine.add(cookies);
+
+        Article article1 = new Article("Полезные свойства яблок",
+                "Яблоки богаты витаминами. Яблоки улучшают пищеварение.");
+        Article article2 = new Article("Как выбрать сыр",
+                "Сыр должен иметь приятный запах. Сыр бывает разный.");
+        engine.add(article1);
+        engine.add(article2);
+
+        String query = "яблок";
+        System.out.println("Поиск по запросу \"" + query + "\":");
+        TreeMap<String, Searchable> result = engine.search(query);
+        if (result.isEmpty()) {
+            System.out.println("Ничего не найдено");
+        } else {
+            for (Searchable s : result.values()) {
+                System.out.println(s.getStringRepresentation());
+            }
+        }
+
+        query = "сыр";
+        System.out.println("\nПоиск по запросу \"" + query + "\":");
+        result = engine.search(query);
+        for (Searchable s : result.values()) {
+            System.out.println(s.getStringRepresentation());
+        }
+
+        query = "хлеб";
+        System.out.println("\nПоиск по запросу \"" + query + "\":");
+        result = engine.search(query);
+        for (Searchable s : result.values()) {
+            System.out.println(s.getStringRepresentation());
+        }
+
+        // ---------- 3. Демонстрация searchBest ----------
+        System.out.println("\n=== Поиск наиболее подходящего ===");
+        try {
+            Searchable best = engine.searchBest("яблоко");
+            System.out.println("Лучший результат: " + best.getStringRepresentation());
+        } catch (BestResultNotFound e) {
+            System.out.println(e.getMessage());
+        }
+        try {
+            Searchable best = engine.searchBest("ананас");
+            System.out.println("Лучший результат: " + best.getStringRepresentation());
+        } catch (BestResultNotFound e) {
+            System.out.println("Ожидаемое исключение: " + e.getMessage());
+        }
     }
 }
