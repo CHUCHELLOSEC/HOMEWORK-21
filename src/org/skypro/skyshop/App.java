@@ -1,49 +1,65 @@
 package org.skypro.skyshop;
 
-import org.skypro.skyshop.product.Product;
+import org.skypro.skyshop.article.Article;
 import org.skypro.skyshop.basket.ProductBasket;
+import org.skypro.skyshop.product.*;
+import org.skypro.skyshop.search.BestResultNotFound;
+import org.skypro.skyshop.search.SearchEngine;
+
+import java.util.*;
 
 public class App {
     public static void main(String[] args) {
-        // Создаём несколько продуктов
-        Product apple = new Product("Яблоко", 50);
-        Product bread = new Product("Хлеб", 30);
-        Product milk = new Product("Молоко", 80);
-        Product cheese = new Product("Сыр", 150);
-        Product butter = new Product("Масло", 120);
-        Product extra = new Product("Печенье", 45);
+        // === Проверка работы SearchEngine (Set + TreeSet) ===
+        SearchEngine engine = new SearchEngine();
 
-        // Создаём корзину
-        ProductBasket basket = new ProductBasket();
+        // Добавляем продукты
+        Product p1 = new SimpleProduct("Апельсин", 80);
+        Product p2 = new SimpleProduct("Яблоко", 50);
+        Product p3 = new SimpleProduct("Яблоко", 60); // дубликат по имени – не добавится!
+        Product p4 = new DiscountedProduct("Арбуз", 200, 10);
+        Product p5 = new FixPriceProduct("Манго");
 
-        // 1. Добавляем продукты (заполняем корзину до предела)
-        System.out.println("--- Добавление продуктов ---");
-        basket.addProduct(apple);
-        basket.addProduct(bread);
-        basket.addProduct(milk);
-        basket.addProduct(cheese);
-        basket.addProduct(butter);
-        // Попытка добавить шестой продукт (корзина рассчитана на 5)
-        basket.addProduct(extra);
+        // Добавляем статьи
+        Article a1 = new Article("Очень длинное название статьи про яблоки", "Текст...");
+        Article a2 = new Article("Яблоки", "Короткое название");
+        Article a3 = new Article("Абрикосы", "Ещё одна статья");
 
-        // 2. Печать содержимого и стоимости
-        System.out.println("\n--- Содержимое корзины ---");
-        basket.printBasket();
-        System.out.println("Общая стоимость: " + basket.getTotalCost());
+        engine.add(p1);
+        engine.add(p2);
+        engine.add(p3);   // не добавится (имя "Яблоко" уже есть)
+        engine.add(p4);
+        engine.add(p5);
+        engine.add(a1);
+        engine.add(a2);
+        engine.add(a3);
 
-        // 3. Поиск товаров
-        System.out.println("\n--- Поиск товаров ---");
-        System.out.println("Поиск 'Молоко': " + basket.containsProduct("Молоко"));
-        System.out.println("Поиск 'Колбаса': " + basket.containsProduct("Колбаса"));
+        // Поиск по слову "яблок"
+        String query = "яблок";
+        System.out.println("Поиск по запросу \"" + query + "\":");
+        Set<Searchable> results = engine.search(query);
+        for (Searchable s : results) {
+            System.out.println(s.getStringRepresentation() + " (длина имени: " + s.getName().length() + ")");
+        }
 
-        // 4. Очистка корзины
-        System.out.println("\n--- Очистка корзины ---");
-        basket.clearBasket();
+        // Поиск по слову "абр"
+        query = "абр";
+        System.out.println("\nПоиск по запросу \"" + query + "\":");
+        results = engine.search(query);
+        for (Searchable s : results) {
+            System.out.println(s.getStringRepresentation() + " (длина имени: " + s.getName().length() + ")");
+        }
 
-        // 5. Печать пустой корзины и её стоимость
-        System.out.println("\n--- Пустая корзина ---");
-        basket.printBasket();
-        System.out.println("Общая стоимость: " + basket.getTotalCost());
-        System.out.println("Поиск 'Яблоко' после очистки: " + basket.containsProduct("Яблоко"));
+        // Поиск, где нет результатов
+        query = "ананас";
+        System.out.println("\nПоиск по запросу \"" + query + "\":");
+        results = engine.search(query);
+        if (results.isEmpty()) System.out.println("Ничего не найдено");
+
+        // Проверка, что дубликат не добавился
+        System.out.println("\n=== Проверка уникальности имён ===");
+        engine.add(new SimpleProduct("Яблоко", 100)); // не добавится
+        engine.add(new Article("Яблоки", "Другая статья")); // добавится, имя "Яблоки" отличается
+        System.out.println("Количество уникальных элементов в SearchEngine: " + engine.search("").size());
     }
 }
