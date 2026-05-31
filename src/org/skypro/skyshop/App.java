@@ -10,97 +10,56 @@ import java.util.*;
 
 public class App {
     public static void main(String[] args) {
-        // ---------- 1. Корзина (теперь на HashMap) ----------
-        System.out.println("=== Работа с корзиной ===");
-        Product apple = new SimpleProduct("Яблоко", 50);
-        Product bread = new SimpleProduct("Хлеб", 30);
-        Product cheese = new DiscountedProduct("Сыр", 150, 20);
-        Product butter = new DiscountedProduct("Масло", 120, 10);
-        Product milk = new FixPriceProduct("Молоко");
-        Product cookies = new FixPriceProduct("Печенье");
-
-        ProductBasket basket = new ProductBasket();
-        basket.addProduct(apple);
-        basket.addProduct(bread);
-        basket.addProduct(cheese);
-        basket.addProduct(butter);
-        basket.addProduct(milk);
-        basket.addProduct(cookies); // добавляем шестой – теперь возможно
-
-        System.out.println("Содержимое после добавления:");
-        basket.printBasket();
-
-        // Удаление существующего продукта
-        System.out.println("\n=== Удаляем 'Яблоко' ===");
-        List<Product> removed = basket.removeProductsByName("Яблоко");
-        System.out.println("Удалено:");
-        if (removed.isEmpty()) System.out.println("Список пуст");
-        else for (Product p : removed) System.out.println(" - " + p.getName());
-
-        System.out.println("\nКорзина после удаления:");
-        basket.printBasket();
-
-        // Удаление несуществующего
-        System.out.println("\n=== Удаляем 'Колбаса' ===");
-        removed = basket.removeProductsByName("Колбаса");
-        System.out.println("Удалено:");
-        if (removed.isEmpty()) System.out.println("Список пуст");
-
-        // ---------- 2. Поисковый движок (TreeMap) ----------
-        System.out.println("\n=== Поисковый движок ===");
+        // === Проверка работы SearchEngine (Set + TreeSet) ===
         SearchEngine engine = new SearchEngine();
-        engine.add(apple);
-        engine.add(bread);
-        engine.add(cheese);
-        engine.add(butter);
-        engine.add(milk);
-        engine.add(cookies);
 
-        Article article1 = new Article("Полезные свойства яблок",
-                "Яблоки богаты витаминами. Яблоки улучшают пищеварение.");
-        Article article2 = new Article("Как выбрать сыр",
-                "Сыр должен иметь приятный запах. Сыр бывает разный.");
-        engine.add(article1);
-        engine.add(article2);
+        // Добавляем продукты
+        Product p1 = new SimpleProduct("Апельсин", 80);
+        Product p2 = new SimpleProduct("Яблоко", 50);
+        Product p3 = new SimpleProduct("Яблоко", 60); // дубликат по имени – не добавится!
+        Product p4 = new DiscountedProduct("Арбуз", 200, 10);
+        Product p5 = new FixPriceProduct("Манго");
 
+        // Добавляем статьи
+        Article a1 = new Article("Очень длинное название статьи про яблоки", "Текст...");
+        Article a2 = new Article("Яблоки", "Короткое название");
+        Article a3 = new Article("Абрикосы", "Ещё одна статья");
+
+        engine.add(p1);
+        engine.add(p2);
+        engine.add(p3);   // не добавится (имя "Яблоко" уже есть)
+        engine.add(p4);
+        engine.add(p5);
+        engine.add(a1);
+        engine.add(a2);
+        engine.add(a3);
+
+        // Поиск по слову "яблок"
         String query = "яблок";
         System.out.println("Поиск по запросу \"" + query + "\":");
-        TreeMap<String, Searchable> result = engine.search(query);
-        if (result.isEmpty()) {
-            System.out.println("Ничего не найдено");
-        } else {
-            for (Searchable s : result.values()) {
-                System.out.println(s.getStringRepresentation());
-            }
+        Set<Searchable> results = engine.search(query);
+        for (Searchable s : results) {
+            System.out.println(s.getStringRepresentation() + " (длина имени: " + s.getName().length() + ")");
         }
 
-        query = "сыр";
+        // Поиск по слову "абр"
+        query = "абр";
         System.out.println("\nПоиск по запросу \"" + query + "\":");
-        result = engine.search(query);
-        for (Searchable s : result.values()) {
-            System.out.println(s.getStringRepresentation());
+        results = engine.search(query);
+        for (Searchable s : results) {
+            System.out.println(s.getStringRepresentation() + " (длина имени: " + s.getName().length() + ")");
         }
 
-        query = "хлеб";
+        // Поиск, где нет результатов
+        query = "ананас";
         System.out.println("\nПоиск по запросу \"" + query + "\":");
-        result = engine.search(query);
-        for (Searchable s : result.values()) {
-            System.out.println(s.getStringRepresentation());
-        }
+        results = engine.search(query);
+        if (results.isEmpty()) System.out.println("Ничего не найдено");
 
-        // ---------- 3. Демонстрация searchBest ----------
-        System.out.println("\n=== Поиск наиболее подходящего ===");
-        try {
-            Searchable best = engine.searchBest("яблоко");
-            System.out.println("Лучший результат: " + best.getStringRepresentation());
-        } catch (BestResultNotFound e) {
-            System.out.println(e.getMessage());
-        }
-        try {
-            Searchable best = engine.searchBest("ананас");
-            System.out.println("Лучший результат: " + best.getStringRepresentation());
-        } catch (BestResultNotFound e) {
-            System.out.println("Ожидаемое исключение: " + e.getMessage());
-        }
+        // Проверка, что дубликат не добавился
+        System.out.println("\n=== Проверка уникальности имён ===");
+        engine.add(new SimpleProduct("Яблоко", 100)); // не добавится
+        engine.add(new Article("Яблоки", "Другая статья")); // добавится, имя "Яблоки" отличается
+        System.out.println("Количество уникальных элементов в SearchEngine: " + engine.search("").size());
     }
 }

@@ -4,25 +4,30 @@ import org.skypro.skyshop.Searchable;
 import java.util.*;
 
 public class SearchEngine {
-    private final List<Searchable> items = new LinkedList<>(); // внутреннее хранилище
+    private final Set<Searchable> items = new HashSet<>();
 
     public void add(Searchable item) {
-        items.add(item);
+        items.add(item); // дубликаты не добавятся благодаря equals/hashCode
     }
 
-    // Возвращает TreeMap, отсортированный по имени (ключ – имя, значение – объект)
-    public TreeMap<String, Searchable> search(String query) {
-        TreeMap<String, Searchable> resultMap = new TreeMap<>();
+    // Возвращает TreeSet с сортировкой: от самого длинного имени к самому короткому,
+    // при равной длине – по алфавиту
+    public Set<Searchable> search(String query) {
+        TreeSet<Searchable> resultSet = new TreeSet<>((s1, s2) -> {
+            int lenCmp = Integer.compare(s2.getName().length(), s1.getName().length());
+            if (lenCmp != 0) return lenCmp;
+            return s1.getName().compareTo(s2.getName());
+        });
+
         for (Searchable item : items) {
             if (item.getSearchTerm().contains(query)) {
-                // Если несколько объектов с одинаковым именем — последний перезапишет
-                resultMap.put(item.getName(), item);
+                resultSet.add(item);
             }
         }
-        return resultMap;
+        return resultSet;
     }
 
-    // Поиск наиболее подходящего (без изменений)
+    // Метод поиска наиболее подходящего (без изменений)
     public Searchable searchBest(String query) throws BestResultNotFound {
         Searchable best = null;
         int maxCount = -1;
