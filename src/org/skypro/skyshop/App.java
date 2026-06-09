@@ -1,49 +1,59 @@
 package org.skypro.skyshop;
 
-import org.skypro.skyshop.product.Product;
+import org.skypro.skyshop.article.Article;
 import org.skypro.skyshop.basket.ProductBasket;
+import org.skypro.skyshop.product.*;
+import org.skypro.skyshop.search.BestResultNotFound;
+import org.skypro.skyshop.search.SearchEngine;
+
+import java.util.Set;
 
 public class App {
     public static void main(String[] args) {
-        // Создаём несколько продуктов
-        Product apple = new Product("Яблоко", 50);
-        Product bread = new Product("Хлеб", 30);
-        Product milk = new Product("Молоко", 80);
-        Product cheese = new Product("Сыр", 150);
-        Product butter = new Product("Масло", 120);
-        Product extra = new Product("Печенье", 45);
-
-        // Создаём корзину
+        // === Корзина ===
         ProductBasket basket = new ProductBasket();
+        Product apple = new SimpleProduct("Яблоко", 50);
+        Product bread = new SimpleProduct("Хлеб", 30);
+        Product cheese = new DiscountedProduct("Сыр", 150, 20);
+        Product butter = new DiscountedProduct("Масло", 120, 10);
+        Product milk = new FixPriceProduct("Молоко");
+        Product cookies = new FixPriceProduct("Печенье");
 
-        // 1. Добавляем продукты (заполняем корзину до предела)
-        System.out.println("--- Добавление продуктов ---");
         basket.addProduct(apple);
         basket.addProduct(bread);
-        basket.addProduct(milk);
         basket.addProduct(cheese);
         basket.addProduct(butter);
-        // Попытка добавить шестой продукт (корзина рассчитана на 5)
-        basket.addProduct(extra);
+        basket.addProduct(milk);
+        basket.addProduct(cookies);
 
-        // 2. Печать содержимого и стоимости
-        System.out.println("\n--- Содержимое корзины ---");
+        System.out.println("Содержимое корзины:");
         basket.printBasket();
         System.out.println("Общая стоимость: " + basket.getTotalCost());
 
-        // 3. Поиск товаров
-        System.out.println("\n--- Поиск товаров ---");
-        System.out.println("Поиск 'Молоко': " + basket.containsProduct("Молоко"));
-        System.out.println("Поиск 'Колбаса': " + basket.containsProduct("Колбаса"));
+        // === Поисковый движок ===
+        SearchEngine engine = new SearchEngine();
+        engine.add(apple);
+        engine.add(bread);
+        engine.add(cheese);
+        engine.add(butter);
+        engine.add(milk);
+        engine.add(cookies);
 
-        // 4. Очистка корзины
-        System.out.println("\n--- Очистка корзины ---");
-        basket.clearBasket();
+        Article a1 = new Article("Очень длинное название про яблоки", "Яблоки полезны");
+        Article a2 = new Article("Яблоки", "Коротко о яблоках");
+        engine.add(a1);
+        engine.add(a2);
 
-        // 5. Печать пустой корзины и её стоимость
-        System.out.println("\n--- Пустая корзина ---");
-        basket.printBasket();
-        System.out.println("Общая стоимость: " + basket.getTotalCost());
-        System.out.println("Поиск 'Яблоко' после очистки: " + basket.containsProduct("Яблоко"));
+        System.out.println("\nПоиск по 'яблок':");
+        Set<Searchable> results = engine.search("яблок");
+        results.forEach(s -> System.out.println(s.getStringRepresentation()));
+
+        // Проверка работы best search
+        try {
+            Searchable best = engine.searchBest("яблок");
+            System.out.println("\nЛучший результат: " + best.getStringRepresentation());
+        } catch (BestResultNotFound e) {
+            System.out.println(e.getMessage());
+        }
     }
 }
