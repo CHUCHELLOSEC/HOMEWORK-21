@@ -1,12 +1,14 @@
 package org.skypro.skyshop.search;
 
 import org.skypro.skyshop.Searchable;
+import org.skypro.skyshop.article.Article;
+
 import java.util.*;
 
 public class SearchEngine {
     private final Set<Searchable> items = new HashSet<>();
 
-    public void add(Searchable item) {
+    public void add(Article item) {
         items.add(item); // дубликаты не добавятся благодаря equals/hashCode
     }
 
@@ -28,7 +30,7 @@ public class SearchEngine {
     }
 
     // Метод поиска наиболее подходящего (без изменений)
-    public Searchable searchBest(String query) throws BestResultNotFound {
+    public Searchable searchBest(String query) throws org.skypro.skyshop.search.BestResultNotFound {
         Searchable best = null;
         int maxCount = -1;
         for (Searchable item : items) {
@@ -40,7 +42,7 @@ public class SearchEngine {
             }
         }
         if (best == null || maxCount == 0) {
-            throw new BestResultNotFound(query);
+            throw new org.skypro.skyshop.search.BestResultNotFound(query);
         }
         return best;
     }

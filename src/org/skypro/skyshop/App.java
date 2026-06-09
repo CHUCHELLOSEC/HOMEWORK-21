@@ -6,60 +6,54 @@ import org.skypro.skyshop.product.*;
 import org.skypro.skyshop.search.BestResultNotFound;
 import org.skypro.skyshop.search.SearchEngine;
 
-import java.util.*;
+import java.util.Set;
 
 public class App {
     public static void main(String[] args) {
-        // === Проверка работы SearchEngine (Set + TreeSet) ===
+        // === Корзина ===
+        ProductBasket basket = new ProductBasket();
+        Product apple = new SimpleProduct("Яблоко", 50);
+        Product bread = new SimpleProduct("Хлеб", 30);
+        Product cheese = new DiscountedProduct("Сыр", 150, 20);
+        Product butter = new DiscountedProduct("Масло", 120, 10);
+        Product milk = new FixPriceProduct("Молоко");
+        Product cookies = new FixPriceProduct("Печенье");
+
+        basket.addProduct(apple);
+        basket.addProduct(bread);
+        basket.addProduct(cheese);
+        basket.addProduct(butter);
+        basket.addProduct(milk);
+        basket.addProduct(cookies);
+
+        System.out.println("Содержимое корзины:");
+        basket.printBasket();
+        System.out.println("Общая стоимость: " + basket.getTotalCost());
+
+        // === Поисковый движок ===
         SearchEngine engine = new SearchEngine();
+        engine.add(apple);
+        engine.add(bread);
+        engine.add(cheese);
+        engine.add(butter);
+        engine.add(milk);
+        engine.add(cookies);
 
-        // Добавляем продукты
-        Product p1 = new SimpleProduct("Апельсин", 80);
-        Product p2 = new SimpleProduct("Яблоко", 50);
-        Product p3 = new SimpleProduct("Яблоко", 60); // дубликат по имени – не добавится!
-        Product p4 = new DiscountedProduct("Арбуз", 200, 10);
-        Product p5 = new FixPriceProduct("Манго");
-
-        // Добавляем статьи
-        Article a1 = new Article("Очень длинное название статьи про яблоки", "Текст...");
-        Article a2 = new Article("Яблоки", "Короткое название");
-        Article a3 = new Article("Абрикосы", "Ещё одна статья");
-
-        engine.add(p1);
-        engine.add(p2);
-        engine.add(p3);   // не добавится (имя "Яблоко" уже есть)
-        engine.add(p4);
-        engine.add(p5);
+        Article a1 = new Article("Очень длинное название про яблоки", "Яблоки полезны");
+        Article a2 = new Article("Яблоки", "Коротко о яблоках");
         engine.add(a1);
         engine.add(a2);
-        engine.add(a3);
 
-        // Поиск по слову "яблок"
-        String query = "яблок";
-        System.out.println("Поиск по запросу \"" + query + "\":");
-        Set<Searchable> results = engine.search(query);
-        for (Searchable s : results) {
-            System.out.println(s.getStringRepresentation() + " (длина имени: " + s.getName().length() + ")");
+        System.out.println("\nПоиск по 'яблок':");
+        Set<Searchable> results = engine.search("яблок");
+        results.forEach(s -> System.out.println(s.getStringRepresentation()));
+
+        // Проверка работы best search
+        try {
+            Searchable best = engine.searchBest("яблок");
+            System.out.println("\nЛучший результат: " + best.getStringRepresentation());
+        } catch (BestResultNotFound e) {
+            System.out.println(e.getMessage());
         }
-
-        // Поиск по слову "абр"
-        query = "абр";
-        System.out.println("\nПоиск по запросу \"" + query + "\":");
-        results = engine.search(query);
-        for (Searchable s : results) {
-            System.out.println(s.getStringRepresentation() + " (длина имени: " + s.getName().length() + ")");
-        }
-
-        // Поиск, где нет результатов
-        query = "ананас";
-        System.out.println("\nПоиск по запросу \"" + query + "\":");
-        results = engine.search(query);
-        if (results.isEmpty()) System.out.println("Ничего не найдено");
-
-        // Проверка, что дубликат не добавился
-        System.out.println("\n=== Проверка уникальности имён ===");
-        engine.add(new SimpleProduct("Яблоко", 100)); // не добавится
-        engine.add(new Article("Яблоки", "Другая статья")); // добавится, имя "Яблоки" отличается
-        System.out.println("Количество уникальных элементов в SearchEngine: " + engine.search("").size());
     }
 }
